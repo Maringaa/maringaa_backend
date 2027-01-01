@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { MaringaStore } from './store';
 import { EventsGateway } from './events.gateway';
+import { StellarService } from './stellar.service';
 import * as entities from './entities';
 
 @Module({
@@ -21,6 +22,6 @@ import * as entities from './entities';
     TypeOrmModule.forFeature(Object.values(entities)),
   ],
   controllers: [AppController],
-  providers: [AppService, MaringaStore, EventsGateway],
+  providers: [AppService, MaringaStore, EventsGateway, StellarService],
 })
 export class AppModule {}

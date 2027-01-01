@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: maringa_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: maringa_user
+      POSTGRES_PASSWORD: maringa_password
+      POSTGRES_DB: maringa_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - maringa_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U maringa_user -d maringa_dev']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  maringa_pgdata:

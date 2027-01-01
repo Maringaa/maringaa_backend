@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { MaringaStore } from './store';
 import { EventsGateway } from './events.gateway';
+import { StellarService } from './stellar.service';
 import {
   Organization,
   Member,
@@ -17,6 +18,7 @@ export class AppService {
   constructor(
     private readonly store: MaringaStore,
     private readonly eventsGateway: EventsGateway,
+    private readonly stellarService: StellarService,
   ) {}
 
   // Auth Mock
@@ -314,30 +316,22 @@ export class AppService {
       invoice.automationRules.triggerStellarSettlement &&
       currency === 'USDC'
     ) {
-      this.simulateStellarSettlement(invoice);
+      void this.triggerStellarSettlement(invoice);
     }
   }
 
-  // Saga Component: Stellar on-chain distribution simulation
-  private simulateStellarSettlement(invoice: Invoice) {
-    console.log(
-      `[Stellar Settlement Saga] Distributing ${invoice.amount} USDC via RevenueSplitter Soroban Contract...`,
-    );
-
-    setTimeout(() => {
-      void this.getWallet('w_settlement_main').then((updatedSettleW) => {
-        this.eventsGateway.emitEvent('wallet.balance.funded', {
-          walletId: 'w_settlement_main',
-          asset: 'USDC',
-          amount: invoice.amount.toString(),
-          newBalance: (updatedSettleW.availableBalance['USDC'] || 0).toString(),
-          reference: `stellar_payout_${Math.random().toString(36).substr(2, 9)}`,
-        });
-        console.log(
-          `[Stellar Settlement Saga] On-chain Soroban splits successfully indexed.`,
-        );
-      });
-    }, 2000);
+  // Saga Component: Stellar on-chain distribution via Soroban RPC
+  private async triggerStellarSettlement(invoice: Invoice) {
+    const result = await this.stellarService.distributeRevenue(invoice.amount);
+    const updatedSettleW = await this.getWallet('w_settlement_main');
+    this.eventsGateway.emitEvent('wallet.balance.funded', {
+      walletId: 'w_settlement_main',
+      asset: 'USDC',
+      amount: invoice.amount.toString(),
+      newBalance: (updatedSettleW.availableBalance['USDC'] || 0).toString(),
+      reference: result.txHash || `soroban_${result.status}_${invoice.id}`,
+      contractId: result.contractId,
+    });
   }
 
   // Invoices
