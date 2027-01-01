@@ -10,12 +10,14 @@ import {
 } from '@nestjs/common';
 import { AppService } from './app.service';
 import { MaringaStore } from './store';
+import { StellarService } from './stellar.service';
 
 @Controller('v1')
 export class AppController {
   constructor(
     private readonly appService: AppService,
     private readonly store: MaringaStore,
+    private readonly stellarService: StellarService,
   ) {}
 
   // Idempotency check helper
@@ -251,5 +253,11 @@ export class AppController {
   @Get('ledger/journal-entries')
   async getJournalEntries() {
     return this.appService.getJournalEntries();
+  }
+
+  // Stellar / Soroban Network Info
+  @Get('stellar/network')
+  async getStellarNetwork() {
+    return this.stellarService.getNetworkInfo();
   }
 }
