@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { MaringaStore } from './store';
 import { EventsGateway } from './events.gateway';
 import { StellarService } from './stellar.service';
@@ -38,8 +39,7 @@ export class AppService {
 
     return {
       success: true,
-      token:
-        'maringa_jwt_mock_token_' + Math.random().toString(36).substr(2, 9),
+      token: 'maringa_jwt_mock_token_' + randomUUID().slice(0, 8),
       user: member,
       organization,
     };
@@ -47,7 +47,7 @@ export class AppService {
 
   // Organizations
   async createOrganization(name: string, taxId: string): Promise<Organization> {
-    const orgId = 'org_' + Math.random().toString(36).substr(2, 9);
+    const orgId = 'org_' + randomUUID().slice(0, 8);
     const org = this.store.orgRepo.create({
       id: orgId,
       name,
@@ -74,7 +74,7 @@ export class AppService {
     currency: string,
     name: string,
   ): Promise<Wallet> {
-    const walletId = 'w_' + Math.random().toString(36).substr(2, 9);
+    const walletId = 'w_' + randomUUID().slice(0, 8);
     const wallet = this.store.walletRepo.create({
       id: walletId,
       organizationId: orgId,
@@ -82,7 +82,7 @@ export class AppService {
       name,
       stellarAddress:
         'G' +
-        Math.random().toString(36).substr(2, 10).toUpperCase() +
+        randomUUID().replace(/-/g, '').slice(0, 10).toUpperCase() +
         '...MOCK',
       availableBalance: { [currency]: 0 },
       reservedBalance: { [currency]: 0 },
@@ -196,7 +196,7 @@ export class AppService {
     description: string,
     metadata: any,
   ): Promise<PaymentIntent> {
-    const id = 'pi_' + Math.random().toString(36).substr(2, 9);
+    const id = 'pi_' + randomUUID().slice(0, 8);
     const intent = this.store.intentRepo.create({
       id,
       amount,
@@ -340,7 +340,7 @@ export class AppService {
     amount: number,
     automationRules: any,
   ): Promise<Invoice> {
-    const id = 'inv_' + Math.random().toString(36).substr(2, 9);
+    const id = 'inv_' + randomUUID().slice(0, 8);
     const invoice = this.store.invoiceRepo.create({
       id,
       customerId,
@@ -368,7 +368,7 @@ export class AppService {
     contractorWalletId: string,
     milestones: any[],
   ): Promise<Escrow> {
-    const id = 'esc_' + Math.random().toString(36).substr(2, 9);
+    const id = 'esc_' + randomUUID().slice(0, 8);
     const escrow = this.store.escrowRepo.create({
       id,
       clientAddress: 'w_treasury_main',
@@ -505,7 +505,7 @@ export class AppService {
       escrowId: id,
       milestoneId,
       amountReleased: shareAmount.toString(),
-      txHash: `stellar_tx_rel_${Math.random().toString(36).substr(2, 8)}`,
+      txHash: `stellar_tx_rel_${randomUUID().slice(0, 8)}`,
     });
 
     this.eventsGateway.emitEvent('wallet.balance.funded', {
